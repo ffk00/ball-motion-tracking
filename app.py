@@ -54,9 +54,25 @@ def find_center_of_ball(clean):
     else:
         return None
 
-def detect_ball(clean, cx, cy):
-    #TODO: bound the ball periphary, also mark the center with red dot 
-    ...
+def detect_ball(clean, original_img, cx, cy):
+    output = original_img.copy()
+
+    if cx is not None and cy is not None:
+        #find contours to get ball boundary
+        contours, _ = cv.findContours(clean, cv.RETR_EXTERNAL, cv.CHAIN_APPROX_SIMPLE)
+
+        if len(contours) > 0:
+            #should be the ball
+            largest_contour = max(contours, key=cv.contourArea)
+
+            #draw bounding circle around the ball
+            (x, y), radius = cv.minEnclosingCircle(largest_contour)
+            cv.circle(output, (int(x), int(y)), int(radius), (0, 255, 0), 2)
+
+            #mark center with red dot
+            cv.circle(output, (cx, cy), 5, (0, 0, 255), -1)
+
+    return output
 
 def plot_graph(center):
     #TODO:
@@ -68,15 +84,28 @@ if __name__ == "__main__":
     os.makedirs("output/clean", exist_ok=True)
     os.makedirs("output/detected", exist_ok=True)
 
-    cx,cy = 0 #initilaze coordinats of center of ball
-
     background = get_background()
+    centers = [] # coordinats of center of ball
     
     for im_number in range(100, 160):
         img = read_image(im_number)
+        
         thresh = apply_threshold(img, background)
-        clean = apply_erosion(thresh)
+        clean = apply_erosion(thresh)       
+        cv.imwrite(f"output/foreground/thresh_{im_number}.jpg", thresh)
+        cv.imwrite(f"output/clean/clean_{im_number}.jpg", clean)
+
         center = find_center_of_ball(clean)#coordinates for plot graph as array
-        ball = detect_ball(clean, cx, cy)
+        centers.append(center)
+
+        # Draw ball detection (unpack center if found)
+        if center is not None:
+            cx, cy = center
+            ball = detect_ball(clean, img, cx, cy)
+        else:
+            ball = img.copy()  # No ball detected, use original
+
+
+        cv.imwrite(f"output/detected/detected_{im_number}.jpg", ball)
 
     plot_graph(center)

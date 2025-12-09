@@ -139,7 +139,7 @@ def plot_graph(centers):
 
 
 def make_video_from_frames(folder, prefix, start_frame, frame_count, output_path, fps=15):
-    """Stitch consecutive frames into a video file."""
+    
     frames = []
     for i in range(start_frame, start_frame + frame_count):
         frame_path = os.path.join(folder, f"{prefix}_{i}.jpg")

@@ -1,5 +1,6 @@
 import cv2 as cv
 import numpy as np
+import os
 
 def read_image(im_number):
     im_name = f"dataset/ball00000{im_number}.jpg"
@@ -20,20 +21,34 @@ def get_background():
     return result
 
 #segment the image to 1-foreground(ball -> has motion), 2-background(still image)
-#get background(mostly black and white), and create folder in output named foreground 
-#go through all 60 images and apply_threshold(), add the processed images to foreground folder
-def apply_threshold():
-    #TODO:apply binary mask
-    ...
+def apply_threshold(img, background):
+
+    #difference between background and current image
+    diff = cv.absdiff(img, background)
+    #convert to grayscale
+    gray = cv.cvtColor(diff, cv.COLOR_BGR2GRAY)
+    #apply binary threshold to create mask (foreground=white, background=black)
+    _, binary = cv.threshold(gray, 30, 255, cv.THRESH_BINARY)
+
+    return binary
+
 #cleaned output
-def apply_erosion():
-    #TODO: input is foreground folder. to each image apply erosion to reduce the noise.
+def apply_erosion(foreground):
+
+    kernel = np.ones((3, 3), np.uint8)
+    eroded = cv.erode(foreground, kernel, iterations=2)
+    dilated = cv.dilate(eroded, kernel, iterations=2)
+
+    return dilated
+
+
+def detect_ball(clean):
+    #TODO: bound the ball periphary, also mark the center with red dot 
     ...
-def detect_ball():
-    #TODO: bound the ball periphary
-    ...
-def find_center_of_ball():
-    #TODO: mark the center as a little red dot
+
+def find_center_of_ball(clean):
+    #TODO: take the coordinat of center, return it to detect_ball
+    return center
     ...
 def plot_graph(center):
     #TODO:

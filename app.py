@@ -98,6 +98,8 @@ def plot_graph(centers):
     axes[0, 0].set_xlabel('Frame Number')
     axes[0, 0].set_ylabel('X Coordinate (pixels)')
     axes[0, 0].set_title('Ball X Position Over Time')
+    axes[0, 0].set_xlim(left=0)
+    axes[0, 0].set_ylim(bottom=0)
     axes[0, 0].grid(True)
 
     # Plot 2: Y vs Frame
@@ -105,26 +107,28 @@ def plot_graph(centers):
     axes[0, 1].set_xlabel('Frame Number')
     axes[0, 1].set_ylabel('Y Coordinate (pixels)')
     axes[0, 1].set_title('Ball Y Position Over Time')
+    axes[0, 1].set_xlim(left=0)
+    axes[0, 1].set_ylim(max(y_coords), 0)  # Y starts from 0 at top (like image)
     axes[0, 1].grid(True)
-    axes[0, 1].invert_yaxis()  # Invert Y axis (image coordinates start from top)
 
     # Plot 3: Trajectory (X vs Y)
     axes[1, 0].plot(x_coords, y_coords, 'g-o', markersize=3)
     axes[1, 0].set_xlabel('X Coordinate (pixels)')
     axes[1, 0].set_ylabel('Y Coordinate (pixels)')
     axes[1, 0].set_title('Ball Trajectory')
+    axes[1, 0].set_xlim(0, max(x_coords))
+    axes[1, 0].set_ylim(max(y_coords), 0)  # Y starts from 0 at top (like image)
     axes[1, 0].grid(True)
-    axes[1, 0].invert_yaxis()  # Invert Y axis
-    axes[1, 0].set_aspect('equal')
 
-    # Plot 4: Both X and Y on same plot
-    axes[1, 1].plot(frame_numbers, x_coords, 'b-', label='X position', linewidth=2)
-    axes[1, 1].plot(frame_numbers, y_coords, 'r-', label='Y position', linewidth=2)
+    # Plot 4: Y position over time (inverted like image coordinates)
+    axes[1, 1].plot(frame_numbers, y_coords, 'r-o', markersize=3)
     axes[1, 1].set_xlabel('Frame Number')
-    axes[1, 1].set_ylabel('Coordinate (pixels)')
-    axes[1, 1].set_title('X and Y Position Over Time')
-    axes[1, 1].legend()
+    axes[1, 1].set_ylabel('Y Coordinate (pixels)')
+    axes[1, 1].set_title('Ball Y Position (Detailed)')
+    axes[1, 1].set_xlim(left=0)
+    axes[1, 1].set_ylim(max(y_coords), 0)  # Y starts from 0 at top
     axes[1, 1].grid(True)
+    
 
     plt.tight_layout()
     plt.savefig('output/trajectory_plot.png', dpi=150)
@@ -141,7 +145,7 @@ if __name__ == "__main__":
     cv.imwrite(f"output/avg_background.jpg", background)
 
     centers = [] # coordinats of center of ball
-    
+
     for im_number in range(100, 160):
         img = read_image(im_number)
         
@@ -153,14 +157,14 @@ if __name__ == "__main__":
         center = find_center_of_ball(clean)#coordinates for plot graph as array
         centers.append(center)
 
-        # Draw ball detection (unpack center if found)
+        #draw ball detection
         if center is not None:
             cx, cy = center
             ball = detect_ball(clean, img, cx, cy)
         else:
-            ball = img.copy()  # No ball detected, use original
+            ball = img.copy()  #no ball, detected use original
 
 
         cv.imwrite(f"output/detected/detected_{im_number}.jpg", ball)
 
-    plot_graph(centers)
+    plot_graph(centers[6:])#skip first 5 frames

@@ -17,7 +17,7 @@ def get_background():
     for im_number in range(100,106):
         im_name = f"dataset/ball00000{im_number}.jpg"
         img = cv.imread(im_name)
-        img_matrix_sum += img.astype(np.float32)#to prevent overlow
+        img_matrix_sum += img.astype(np.float32)#to prevent overflow
     avg_background = img_matrix_sum / 5
     result = cv.convertScaleAbs(avg_background)
     return result
@@ -135,6 +135,33 @@ def plot_graph(centers):
     print("Plot saved to output/trajectory_plot.png")
     plt.show()
 
+
+def make_video_from_frames(folder, prefix, start_frame, frame_count, output_path, fps=15):
+    """Stitch consecutive frames into a video file."""
+    frames = []
+    for i in range(start_frame, start_frame + frame_count):
+        frame_path = os.path.join(folder, f"{prefix}_{i}.jpg")
+        if not os.path.exists(frame_path):
+            continue
+        frame = cv.imread(frame_path)
+        if frame is None:
+            continue
+        frames.append(frame)
+
+    if not frames:
+        print(f"No frames found for video: {output_path}")
+        return
+
+    height, width = frames[0].shape[:2]
+    fourcc = cv.VideoWriter_fourcc(*"mp4v")
+    writer = cv.VideoWriter(output_path, fourcc, fps, (width, height))
+
+    for frame in frames:
+        writer.write(frame)
+
+    writer.release()
+    print(f"Saved video to {output_path}")
+
 if __name__ == "__main__":
 
     os.makedirs("output/foreground", exist_ok=True)
@@ -168,3 +195,8 @@ if __name__ == "__main__":
         cv.imwrite(f"output/detected/detected_{im_number}.jpg", ball)
 
     plot_graph(centers[6:])#skip first 5 frames
+
+    # export 60 consecutive frames (100-159) from each folder as videos
+    make_video_from_frames("output/foreground", "thresh", 100, 60, "output/foreground_video.mp4")
+    make_video_from_frames("output/clean", "clean", 100, 60, "output/clean_video.mp4")
+    make_video_from_frames("output/detected", "detected", 100, 60, "output/detected_video.mp4")

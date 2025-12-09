@@ -1,0 +1,5 @@
+.vscode
+.env
+clean_video.mp4
+detected_video.mp4
+foreground_video.mp4

@@ -56,6 +56,11 @@ def plot_graph(center):
 
 if __name__ == "__main__":
 
+    os.makedirs("output/foreground", exist_ok=True)
+    os.makedirs("output/clean", exist_ok=True)
+    os.makedirs("output/detected", exist_ok=True)
+
+
     background = get_background()
     
     for im_number in range(100, 160):

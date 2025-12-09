@@ -24,10 +24,12 @@ def get_background():
 
 
 #segment the image to 1-foreground(ball -> has motion), 2-background(still image)
-def apply_threshold(img, background):
+def apply_threshold(img, background, im_number):
 
     #difference between background and current image
     diff = cv.absdiff(img, background)
+    cv.imwrite(f"output/diff/diff_{im_number}.jpg", diff)
+
     #convert to grayscale
     gray = cv.cvtColor(diff, cv.COLOR_BGR2GRAY)
     #i tried values for thresh argument here, binary thresholding
@@ -162,8 +164,10 @@ def make_video_from_frames(folder, prefix, start_frame, frame_count, output_path
     writer.release()
     print(f"Saved video to {output_path}")
 
+
 if __name__ == "__main__":
 
+    os.makedirs("output/diff", exist_ok=True)
     os.makedirs("output/foreground", exist_ok=True)
     os.makedirs("output/clean", exist_ok=True)
     os.makedirs("output/detected", exist_ok=True)
@@ -176,7 +180,7 @@ if __name__ == "__main__":
     for im_number in range(100, 160):
         img = read_image(im_number)
         
-        thresh = apply_threshold(img, background)
+        thresh = apply_threshold(img, background, im_number)
         clean = apply_erosion(thresh)       
         cv.imwrite(f"output/foreground/thresh_{im_number}.jpg", thresh)
         cv.imwrite(f"output/clean/clean_{im_number}.jpg", clean)
@@ -197,6 +201,7 @@ if __name__ == "__main__":
     plot_graph(centers[6:])#skip first 5 frames
 
     # export 60 consecutive frames (100-159) from each folder as videos
-    make_video_from_frames("output/foreground", "thresh", 100, 60, "output/foreground_video.mp4")
-    make_video_from_frames("output/clean", "clean", 100, 60, "output/clean_video.mp4")
-    make_video_from_frames("output/detected", "detected", 100, 60, "output/detected_video.mp4")
+    #make_video_from_frames("output/diff", "diff", 100, 60, "output/diff_video.mp4")
+    #make_video_from_frames("output/foreground", "thresh", 100, 60, "output/foreground_video.mp4")
+    #make_video_from_frames("output/clean", "clean", 100, 60, "output/clean_video.mp4")
+    #make_video_from_frames("output/detected", "detected", 100, 60, "output/detected_video.mp4")

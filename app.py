@@ -1,6 +1,7 @@
 import cv2 as cv
 import numpy as np
 import os
+import matplotlib.pyplot as plt
 
 def read_image(im_number):
     im_name = f"dataset/ball00000{im_number}.jpg"
@@ -9,9 +10,10 @@ def read_image(im_number):
         print("Couldn't find the image. Image name must be in the form of: ball00000XXX.jpg")
     return img
     
+
 #take first 5 images, take avg of them to even out/reduce the noise
 def get_background():
-    img_matrix_sum
+    img_matrix_sum = 0.0
     for im_number in range(100,106):
         im_name = f"dataset/ball00000{im_number}.jpg"
         img = cv.imread(im_name)
@@ -19,6 +21,7 @@ def get_background():
     avg_background = img_matrix_sum / 5
     result = cv.convertScaleAbs(avg_background)
     return result
+
 
 #segment the image to 1-foreground(ball -> has motion), 2-background(still image)
 def apply_threshold(img, background):
@@ -32,9 +35,7 @@ def apply_threshold(img, background):
 
     return binary
 
-#cleaned output
-def apply_erosion(foreground):
-
+def apply_erosion(foreground):#clean output
     kernel = np.ones((3, 3), np.uint8)
     eroded = cv.erode(foreground, kernel, iterations=2)
     dilated = cv.dilate(eroded, kernel, iterations=2)
@@ -43,16 +44,16 @@ def apply_erosion(foreground):
 
 
 def find_center_of_ball(clean):
-    #calculate image moments to find center of mass
-    M = cv.moments(clean)
+    M = cv.moments(clean)       #calculate image moments to find center of mass
 
-    # Check if any white pixels exist (m00 = total white pixel count)
+    #check if any white pixels exist (m00 = total white pixel count)
     if M['m00'] != 0:
         cx = int(M['m10'] / M['m00'])  #x-coordinate
         cy = int(M['m01'] / M['m00'])  #y-coordinate
         return cx, cy
     else:
         return None
+
 
 def detect_ball(clean, original_img, cx, cy):
     output = original_img.copy()
@@ -74,9 +75,61 @@ def detect_ball(clean, original_img, cx, cy):
 
     return output
 
-def plot_graph(center):
-    #TODO:
-    ...
+
+def plot_graph(centers):
+
+    # Filter out None values (frames where ball wasn't detected)
+    valid_centers = [(i, center) for i, center in enumerate(centers) if center is not None]
+
+    if not valid_centers:
+        print("No ball detected in any frame!")
+        return
+
+    # Extract data
+    frame_numbers = [i for i, _ in valid_centers]
+    x_coords = [cx for _, (cx, cy) in valid_centers]
+    y_coords = [cy for _, (cx, cy) in valid_centers]
+
+    # Create subplots
+    fig, axes = plt.subplots(2, 2, figsize=(12, 10))
+
+    # Plot 1: X vs Frame
+    axes[0, 0].plot(frame_numbers, x_coords, 'b-o', markersize=3)
+    axes[0, 0].set_xlabel('Frame Number')
+    axes[0, 0].set_ylabel('X Coordinate (pixels)')
+    axes[0, 0].set_title('Ball X Position Over Time')
+    axes[0, 0].grid(True)
+
+    # Plot 2: Y vs Frame
+    axes[0, 1].plot(frame_numbers, y_coords, 'r-o', markersize=3)
+    axes[0, 1].set_xlabel('Frame Number')
+    axes[0, 1].set_ylabel('Y Coordinate (pixels)')
+    axes[0, 1].set_title('Ball Y Position Over Time')
+    axes[0, 1].grid(True)
+    axes[0, 1].invert_yaxis()  # Invert Y axis (image coordinates start from top)
+
+    # Plot 3: Trajectory (X vs Y)
+    axes[1, 0].plot(x_coords, y_coords, 'g-o', markersize=3)
+    axes[1, 0].set_xlabel('X Coordinate (pixels)')
+    axes[1, 0].set_ylabel('Y Coordinate (pixels)')
+    axes[1, 0].set_title('Ball Trajectory')
+    axes[1, 0].grid(True)
+    axes[1, 0].invert_yaxis()  # Invert Y axis
+    axes[1, 0].set_aspect('equal')
+
+    # Plot 4: Both X and Y on same plot
+    axes[1, 1].plot(frame_numbers, x_coords, 'b-', label='X position', linewidth=2)
+    axes[1, 1].plot(frame_numbers, y_coords, 'r-', label='Y position', linewidth=2)
+    axes[1, 1].set_xlabel('Frame Number')
+    axes[1, 1].set_ylabel('Coordinate (pixels)')
+    axes[1, 1].set_title('X and Y Position Over Time')
+    axes[1, 1].legend()
+    axes[1, 1].grid(True)
+
+    plt.tight_layout()
+    plt.savefig('output/trajectory_plot.png', dpi=150)
+    print("Plot saved to output/trajectory_plot.png")
+    plt.show()
 
 if __name__ == "__main__":
 
@@ -85,6 +138,8 @@ if __name__ == "__main__":
     os.makedirs("output/detected", exist_ok=True)
 
     background = get_background()
+    cv.imwrite(f"output/avg_background.jpg", background)
+
     centers = [] # coordinats of center of ball
     
     for im_number in range(100, 160):
@@ -108,4 +163,4 @@ if __name__ == "__main__":
 
         cv.imwrite(f"output/detected/detected_{im_number}.jpg", ball)
 
-    plot_graph(center)
+    plot_graph(centers)

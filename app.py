@@ -30,8 +30,8 @@ def apply_threshold(img, background):
     diff = cv.absdiff(img, background)
     #convert to grayscale
     gray = cv.cvtColor(diff, cv.COLOR_BGR2GRAY)
-    #apply binary threshold to create mask (foreground=white, background=black)
-    _, binary = cv.threshold(gray, 30, 255, cv.THRESH_BINARY)
+    #i tried values for thresh argument here, binary thresholding
+    _, binary = cv.threshold(gray, 35, 255, cv.THRESH_BINARY) #35 gives the best x-coordinat values(less variance)
 
     return binary
 

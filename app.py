@@ -42,14 +42,22 @@ def apply_erosion(foreground):
     return dilated
 
 
-def detect_ball(clean):
+def find_center_of_ball(clean):
+    #calculate image moments to find center of mass
+    M = cv.moments(clean)
+
+    # Check if any white pixels exist (m00 = total white pixel count)
+    if M['m00'] != 0:
+        cx = int(M['m10'] / M['m00'])  #x-coordinate
+        cy = int(M['m01'] / M['m00'])  #y-coordinate
+        return cx, cy
+    else:
+        return None
+
+def detect_ball(clean, cx, cy):
     #TODO: bound the ball periphary, also mark the center with red dot 
     ...
 
-def find_center_of_ball(clean):
-    #TODO: take the coordinat of center, return it to detect_ball
-    return center
-    ...
 def plot_graph(center):
     #TODO:
     ...
@@ -60,6 +68,7 @@ if __name__ == "__main__":
     os.makedirs("output/clean", exist_ok=True)
     os.makedirs("output/detected", exist_ok=True)
 
+    cx,cy = 0 #initilaze coordinats of center of ball
 
     background = get_background()
     
@@ -67,7 +76,7 @@ if __name__ == "__main__":
         img = read_image(im_number)
         thresh = apply_threshold(img, background)
         clean = apply_erosion(thresh)
-        ball = detect_ball(clean)
         center = find_center_of_ball(clean)#coordinates for plot graph as array
+        ball = detect_ball(clean, cx, cy)
 
     plot_graph(center)

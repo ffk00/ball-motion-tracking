@@ -36,8 +36,8 @@ def apply_threshold(img, background):
     return binary
 
 def apply_erosion(foreground):#clean output
-    kernel = np.ones((3, 3), np.uint8)
-    eroded = cv.erode(foreground, kernel, iterations=2)
+    kernel = np.ones((4, 4), np.uint8)  #3 by 3 kernel was giving bad results, 
+    eroded = cv.erode(foreground, kernel, iterations=2)     #for example detected_120's center was way off
     dilated = cv.dilate(eroded, kernel, iterations=2)
 
     return dilated
